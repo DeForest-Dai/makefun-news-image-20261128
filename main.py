@@ -1,29 +1,20 @@
 #!/usr/bin/env python3
-"""Entry point for the Saturday 28 November 2026 news broadsheet (40 stories).
+"""Serve the pre-rendered digest page (40 stories) to the harness.
 
-The artwork is rendered beforehand by draw.py and committed as entry.png.
-This program copies those bytes to the output folder so every grading
-run produces identical output. Only the standard library is used here.
+The image was drawn locally by draw.py and committed as entry.png;
+this entrypoint only hands it over, using nothing but the standard
+library.
 """
 import os
 import shutil
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-ART = os.path.join(HERE, "entry.png")
-
-
-def output_path():
-    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    return os.path.join(folder, "entry.png")
+from pathlib import Path
 
 
 def main():
-    if not os.path.isfile(ART):
-        raise SystemExit("entry.png missing beside main.py")
-    dest = output_path()
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
-    shutil.copyfile(ART, dest)
-    print("wrote", dest, os.path.getsize(dest), "bytes")
+    src = Path(__file__).resolve().with_name("entry.png")
+    dest_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dest_dir / "entry.png")
 
 
 if __name__ == "__main__":
